@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Key System Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <i class="fas fa-shield-halved"></i>
+                <span>KeyGuard</span>
+            </div>
+            <nav>
+                <a href="#" class="nav-item active" onclick="switchTab('setup')">
+                    <i class="fas fa-wrench"></i>
+                    Setup key system
+                </a>
+                <a href="#" class="nav-item" onclick="switchTab('analytics')">
+                    <i class="fas fa-chart-line"></i>
+                    Analytics
+                </a>
+                <a href="#" class="nav-item" onclick="switchTab('settings')">
+                    <i class="fas fa-cog"></i>
+                    Settings
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-bar">
+                <h2 id="page-title">Setup Key System</h2>
+                <div class="user-profile">
+                    <span>Admin</span>
+                    <div class="avatar"><i class="fas fa-user"></i></div>
+                </div>
+            </header>
+
+            <div class="content-scroll">
+                
+                <!-- SETUP TAB -->
+                <div id="tab-setup" class="tab-content">
+                    <!-- Script Section -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-code"></i> Script Configuration</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Key System Domain (Raw)</label>
+                                <div class="input-prefix">
+                                    <span>mysite.vercel.app/raw/</span>
+                                    <input type="text" id="domainInput" placeholder="keysystem-yourdomain">
+                                </div>
+                                <small style="color: #666; display: block; margin-top: 5px;">This will be the ID for your script and key system.</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Your Lua Script</label>
+                                <textarea id="sourceScript" placeholder="-- Paste your script here..."></textarea>
+                            </div>
+                            <div class="actions">
+                                <button class="btn btn-primary" onclick="obfuscateScript()">
+                                    <i class="fas fa-lock"></i> Obfuscate using fatality obfuscator v5
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Steps Section -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-list-check"></i> Key System Steps</h3>
+                            <button class="btn btn-small" onclick="addStep()">
+                                <i class="fas fa-plus"></i> Add step
+                            </button>
+                        </div>
+                        <div class="card-body" id="stepsContainer">
+                            <!-- Steps added dynamically -->
+                            <div class="step-item" id="step-template" style="display:none">
+                                <div class="step-header">
+                                    <span class="step-number">Step #</span>
+                                    <button class="btn-icon delete-step"><i class="fas fa-trash"></i></button>
+                                </div>
+                                <div class="step-inputs">
+                                    <input type="text" class="step-title" placeholder="Action Name (e.g., Subscribe to YouTube)">
+                                    <input type="text" class="step-url" placeholder="URL (e.g., youtube.com/testprofile)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Generation Section -->
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-rocket"></i> Deployment</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="info-text">
+                                This will generate your system on the server. No download required.
+                            </p>
+                            <button class="btn btn-success btn-large" onclick="createSystem()">
+                                <i class="fas fa-bolt"></i> Create Key System
+                            </button>
+
+                            <div id="result-box" class="result-box hidden">
+                                <h4>System Created!</h4>
+                                <div class="result-item">
+                                    <label>Loadstring (Give this to users):</label>
+                                    <div class="copy-row">
+                                        <input type="text" id="res-loadstring" readonly>
+                                        <button class="btn btn-small" onclick="copyToClipboard('res-loadstring')">Copy</button>
+                                    </div>
+                                </div>
+                                <div class="result-item">
+                                    <label>Key System Site:</label>
+                                    <div class="copy-row">
+                                        <input type="text" id="res-site" readonly>
+                                        <button class="btn btn-small" onclick="copyToClipboard('res-site')">Copy</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ANALYTICS TAB -->
+                <div id="tab-analytics" class="tab-content hidden">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Select Script</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="analytics-controls">
+                                <select id="analytics-select">
+                                    <option value="">Select a script...</option>
+                                </select>
+                                <button class="btn btn-primary" onclick="loadAnalytics()">
+                                    <i class="fas fa-eye"></i> View
+                                </button>
+                                <button class="btn btn-small" onclick="loadScriptsList()">
+                                    <i class="fas fa-sync"></i> Refresh
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid hidden" id="stats-display">
+                        <div class="stat-card">
+                            <div class="stat-icon"><i class="fas fa-terminal"></i></div>
+                            <div class="stat-info">
+                                <h4>Total Executes</h4>
+                                <h2 id="stat-executes">0</h2>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon success"><i class="fas fa-key"></i></div>
+                            <div class="stat-info">
+                                <h4>Keys Completed</h4>
+                                <h2 id="stat-completed">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SETTINGS TAB -->
+                <div id="tab-settings" class="tab-content hidden">
+                     <div class="card">
+                        <div class="card-header">
+                            <h3>General Settings</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Dashboard Theme</label>
+                                <select>
+                                    <option>Dark (Default)</option>
+                                    <option>Midnight Blue</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>API Key (Optional)</label>
+                                <input type="password" placeholder="••••••••••••">
+                            </div>
+                            <button class="btn btn-primary">Save Changes</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="builder.js"></script>
+</body>
+</html>
